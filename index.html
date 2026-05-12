@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071013" />
+    <meta
+      name="description"
+      content="QuantEdge AI is a mobile-first stock forecasting dashboard for scenario analysis, signals, and portfolio watchlists."
+    />
+    <title>QuantEdge AI | Stock Forecast Terminal</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button" id="menuButton" aria-label="メニューを開く">
+          <i data-lucide="panel-left"></i>
+        </button>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <p class="eyebrow">Professional Forecast</p>
+            <h1>QuantEdge AI</h1>
+          </div>
+        </div>
+        <button class="icon-button" id="settingsButton" aria-label="設定を開く">
+          <i data-lucide="settings-2"></i>
+        </button>
+      </header>
+
+      <main>
+        <section class="market-command" aria-labelledby="selectedSymbol">
+          <div class="ticker-row">
+            <div>
+              <p class="eyebrow" id="dataMode">Demo Market</p>
+              <div class="symbol-lockup">
+                <h2 id="selectedSymbol">NVDA</h2>
+                <span id="selectedName">NVIDIA Corp.</span>
+              </div>
+            </div>
+            <button class="ghost-button" id="refreshButton">
+              <i data-lucide="refresh-cw"></i>
+              更新
+            </button>
+          </div>
+
+          <div class="price-strip">
+            <div>
+              <p class="metric-label">現在値</p>
+              <strong id="currentPrice">$0.00</strong>
+              <span id="priceChange" class="change positive">+0.00%</span>
+            </div>
+            <div>
+              <p class="metric-label">30日予測</p>
+              <strong id="forecastPrice">$0.00</strong>
+              <span id="forecastChange" class="change positive">+0.00%</span>
+            </div>
+            <div>
+              <p class="metric-label">信頼度</p>
+              <strong id="confidenceScore">0</strong>
+              <span id="signalLabel" class="signal-pill">Neutral</span>
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="chart-toolbar">
+              <div class="segmented" role="tablist" aria-label="表示期間">
+                <button class="active" data-range="90" role="tab" aria-selected="true">90D</button>
+                <button data-range="180" role="tab" aria-selected="false">180D</button>
+                <button data-range="365" role="tab" aria-selected="false">1Y</button>
+              </div>
+              <button class="icon-button small" id="downloadButton" aria-label="分析を保存">
+                <i data-lucide="download"></i>
+              </button>
+            </div>
+            <canvas id="priceChart" width="720" height="420" aria-label="株価と予測チャート"></canvas>
+            <div class="legend">
+              <span><b class="dot actual"></b>実績</span>
+              <span><b class="dot forecast"></b>AI予測</span>
+              <span><b class="dot band"></b>リスク帯</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="quick-actions" aria-label="銘柄操作">
+          <label class="search-box">
+            <i data-lucide="search"></i>
+            <input id="symbolInput" autocomplete="off" inputmode="latin" placeholder="例: AAPL, MSFT, 7203.TOK" />
+          </label>
+          <button class="primary-button" id="addSymbolButton">
+            <i data-lucide="plus"></i>
+            追加
+          </button>
+        </section>
+
+        <section class="watchlist" aria-labelledby="watchlistTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Live Watchlist</p>
+              <h2 id="watchlistTitle">注目銘柄</h2>
+            </div>
+            <span id="marketClock">--:--</span>
+          </div>
+          <div id="watchlistGrid" class="watchlist-grid"></div>
+        </section>
+
+        <section class="signal-grid" aria-label="予測シグナル">
+          <article class="signal-tile">
+            <div class="tile-icon teal"><i data-lucide="trending-up"></i></div>
+            <p>トレンド</p>
+            <strong id="trendSignal">--</strong>
+            <span id="trendDetail">--</span>
+          </article>
+          <article class="signal-tile">
+            <div class="tile-icon amber"><i data-lucide="activity"></i></div>
+            <p>モメンタム</p>
+            <strong id="momentumSignal">--</strong>
+            <span id="momentumDetail">--</span>
+          </article>
+          <article class="signal-tile">
+            <div class="tile-icon red"><i data-lucide="shield-alert"></i></div>
+            <p>リスク</p>
+            <strong id="riskSignal">--</strong>
+            <span id="riskDetail">--</span>
+          </article>
+          <article class="signal-tile">
+            <div class="tile-icon blue"><i data-lucide="gauge"></i></div>
+            <p>市場レジーム</p>
+            <strong id="regimeSignal">--</strong>
+            <span id="regimeDetail">--</span>
+          </article>
+        </section>
+
+        <section class="scenario-lab" aria-labelledby="scenarioTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Scenario Lab</p>
+              <h2 id="scenarioTitle">プロ向けストレステスト</h2>
+            </div>
+            <output id="scenarioOutput">Base</output>
+          </div>
+          <div class="slider-stack">
+            <label>
+              金利ショック
+              <input id="rateShock" type="range" min="-2" max="2" step="0.25" value="0" />
+              <span id="rateValue">0.00%</span>
+            </label>
+            <label>
+              ボラティリティ上昇
+              <input id="volShock" type="range" min="0" max="80" step="5" value="20" />
+              <span id="volValue">20%</span>
+            </label>
+            <label>
+              決算サプライズ
+              <input id="earningsShock" type="range" min="-15" max="15" step="1" value="4" />
+              <span id="earningsValue">+4%</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="explainability" aria-labelledby="insightTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Explainable AI</p>
+              <h2 id="insightTitle">予測根拠</h2>
+            </div>
+            <button class="ghost-button compact" id="copyBriefButton">
+              <i data-lucide="clipboard"></i>
+              Brief
+            </button>
+          </div>
+          <ul id="insightList" class="insight-list"></ul>
+        </section>
+
+        <p class="disclaimer">
+          本アプリは投資判断を補助する分析ツールです。表示される予測は将来の成果を保証せず、売買判断はご自身の責任で行ってください。
+        </p>
+      </main>
+
+      <aside class="drawer" id="drawer" aria-hidden="true">
+        <div class="drawer-panel">
+          <div class="drawer-head">
+            <div>
+              <p class="eyebrow">Control Center</p>
+              <h2>設定</h2>
+            </div>
+            <button class="icon-button" id="closeDrawerButton" aria-label="設定を閉じる">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <label class="setting-field">
+            Alpha Vantage API Key
+            <input id="apiKeyInput" type="password" placeholder="任意: リアルデータ取得用" />
+          </label>
+          <p class="setting-note">
+            APIキーを保存すると日足データを取得します。未設定でもデモデータで全機能を試せます。
+          </p>
+
+          <div class="toggle-row">
+            <span>高コントラスト</span>
+            <label class="switch">
+              <input id="contrastToggle" type="checkbox" />
+              <span></span>
+            </label>
+          </div>
+
+          <button class="primary-button full" id="saveSettingsButton">
+            <i data-lucide="save"></i>
+            保存
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

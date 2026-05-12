@@ -1,0 +1,17 @@
+{
+  "name": "QuantEdge AI Stock Forecast",
+  "short_name": "QuantEdge",
+  "description": "Mobile-first stock forecasting terminal with watchlists, explainable signals, and scenario analysis.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#071013",
+  "theme_color": "#071013",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
